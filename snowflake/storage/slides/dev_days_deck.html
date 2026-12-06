@@ -25,8 +25,7 @@
       { "id": "slide-6", "title": "The New Architecture: Regional R2 Catalogs + Horizon Catalog", "producerNotes": "Adapted Horizon Catalog hub-and-spoke graphic showing USA, Europe, and Australia writing to local R2 Data Catalogs, governed globally by Snowflake Horizon Catalog." },
       { "id": "slide-7", "title": "Implementation: Regional Edge Writers with DuckDB and R2", "producerNotes": "Three independent regional DuckDB scripts (au-demo, us-demo, eu-demo) writing Apache Iceberg tables to local R2 Data Catalogs." },
       { "id": "slide-8", "title": "Implementation: Combining 3 Catalogs Under Horizon Governance", "producerNotes": "Three S3COMPAT External Volumes and Catalog-Linked Databases unified via base-table RLS/masking policies and a global_edge_lakehouse.sales.orders SECURE VIEW." },
-      { "id": "slide-9", "title": "Data Residency: R2 Jurisdictions vs Location Hints", "producerNotes": "Production caveat: Location Hints are best-effort performance hints, while strict EU/US/FedRAMP jurisdictions pair $0-egress R2 storage with a local Snowflake Horizon Catalog." },
-      { "id": "slide-10", "title": "Live Architecture & Horizon Governance Simulator", "producerNotes": "Interactive role-based RLS and PII masking simulator using the R2 sales.orders dataset." }
+      { "id": "slide-9", "title": "Live Architecture & Horizon Governance Simulator", "producerNotes": "Interactive role-based RLS and PII masking simulator using the R2 sales.orders dataset." }
     ]
   }
   </script>
@@ -2166,97 +2165,11 @@
       </section>
 
       <!-- ================================================================ -->
-      <!-- SLIDE 9: DATA RESIDENCY - JURISDICTIONS VS LOCATION HINTS        -->
+      <!-- SLIDE 9: TODAY'S USE CASE & LIVE GOVERNANCE SIMULATOR            -->
       <!-- ================================================================ -->
-      <section class="slide" id="slide-9" aria-label="Data Residency: R2 Jurisdictions vs Location Hints">
+      <section class="slide" id="slide-9" aria-label="Today's Live Architecture and Governance Simulator">
         <div class="slide-top">
-          <span class="eyebrow">[08 // PRODUCTION REALITY · RESIDENCY &amp; JURISDICTIONS]</span>
-          <span class="brand-pill">LOCATION HINTS != LEGAL RESIDENCY</span>
-        </div>
-        <h1 class="slide-title">Strict Residency: <span class="accent">R2 Jurisdictions</span> + Local Horizon Catalog</h1>
-        <p class="slide-subtitle">A critical production distinction we hit while building this demo: R2 Location Hints optimize latency, while strict GDPR or FedRAMP residency requires Jurisdiction locks.</p>
-
-        <div class="residency-grid">
-          <div class="residency-card" style="border-color: rgba(246, 130, 31, 0.5);">
-            <h2>Cloudflare R2: Location Hints vs. Jurisdictions</h2>
-            <table class="residency-table">
-              <thead>
-                <tr>
-                  <th>Capability</th>
-                  <th>Location Hints (<code>weur</code>, <code>oc</code>)</th>
-                  <th>Jurisdictions (<code>eu</code>, <code>us</code>, <code>fedramp</code>)</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td>Purpose</td>
-                  <td>Best-effort latency optimization</td>
-                  <td>Hard legal &amp; physical boundary</td>
-                </tr>
-                <tr>
-                  <td>Residency SLA</td>
-                  <td>No contractual guarantee (no <code>au</code>/<code>oc</code> lock)</td>
-                  <td>Guaranteed inside boundary (<code>*.eu.r2...</code>)</td>
-                </tr>
-                <tr>
-                  <td>R2 Data Catalog</td>
-                  <td>Supported today (used in this demo)</td>
-                  <td>Not supported yet on locked buckets</td>
-                </tr>
-                <tr>
-                  <td>Egress Fee</td>
-                  <td><strong>$0</strong> (S3 API &amp; Iceberg reads)</td>
-                  <td><strong>$0</strong> (S3 API &amp; Iceberg reads)</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="residency-card" style="border-color: rgba(41, 181, 232, 0.55);">
-            <h2>Production Pattern: Local Horizon Catalog</h2>
-            <ul class="residency-list">
-              <li><strong>1. Keep R2 Jurisdiction Lock:</strong> Store Parquet in <code>*.eu.r2.cloudflarestorage.com</code> with hard EU residency and <strong>$0 egress</strong>.</li>
-              <li><strong>2. Local Horizon Replaces R2 Catalog:</strong> Regional Snowflake account mounts the locked bucket via <code>S3COMPAT</code> External Volume and hosts Iceberg tables.</li>
-              <li><strong>3. Global Hub Federates Safely:</strong> Global Horizon links to the regional Horizon IRC endpoint (or Listing), while masking PII inside the EU boundary.</li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="residency-flow">
-          <div class="residency-flow-hdr">
-            <span>STRICT RESIDENCY ARCHITECTURE (EU / US / FEDRAMP)</span>
-            <span>NO R2 DATA CATALOG NEEDED WHEN LOCAL HORIZON IS THE CATALOG</span>
-          </div>
-          <div class="flow-nodes">
-            <div class="flow-node" style="border-color: rgba(246, 130, 31, 0.55);">
-              <strong>1. Local Edge Writers</strong>
-              <span>DuckDB / Spark in-region write via local Horizon IRC</span>
-            </div>
-            <div class="flow-arrow">-&gt;</div>
-            <div class="flow-node" style="border-color: rgba(41, 181, 232, 0.65);">
-              <strong>2. Local Horizon Catalog</strong>
-              <span>EU Snowflake account owns Iceberg metadata &amp; PII masks</span>
-            </div>
-            <div class="flow-arrow">-&gt;</div>
-            <div class="flow-node" style="border-color: rgba(246, 130, 31, 0.55);">
-              <strong>3. Locked R2 Bucket</strong>
-              <span><code>*.eu.r2...</code> · Hard residency · $0 egress</span>
-            </div>
-            <div class="flow-arrow">-&gt;</div>
-            <div class="flow-node" style="border-color: rgba(16, 185, 129, 0.55);">
-              <strong>4. Global Horizon Hub</strong>
-              <span>Federates masked / aggregated views via IRC or Listings</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================================================================ -->
-      <!-- SLIDE 10: TODAY'S USE CASE & LIVE GOVERNANCE SIMULATOR           -->
-      <!-- ================================================================ -->
-      <section class="slide" id="slide-10" aria-label="Today's Live Architecture and Governance Simulator">
-        <div class="slide-top">
-          <span class="eyebrow">[09 // LIVE DEMO ARCHITECTURE]</span>
+          <span class="eyebrow">[08 // LIVE DEMO ARCHITECTURE]</span>
           <span class="brand-pill">LIVE R2 3-REGION CATALOGS PREVIEW</span>
         </div>
         <h1 class="slide-title">Edge Producers → <span class="accent">R2 Catalog</span> → Unified Governance via <span class="accent">Horizon</span></h1>
@@ -2377,7 +2290,7 @@
       </div>
 
       <div class="pres-notes-card">
-        <div class="pres-section-lbl" id="notes-slide-label">SPEAKER NOTES · SLIDE 1 / 10</div>
+        <div class="pres-section-lbl" id="notes-slide-label">SPEAKER NOTES · SLIDE 1 / 9</div>
         <div class="pres-notes-body" id="notes-content"></div>
       </div>
 
@@ -2448,8 +2361,7 @@
         'Slide 6: New Architecture | Local R2 Catalogs + Horizon Catalog',
         'Slide 7: Implementation | Regional DuckDB Edge Writers',
         'Slide 8: Implementation | Unifying 3 Catalogs Under Horizon',
-        'Slide 9: Data Residency | R2 Jurisdictions vs Location Hints',
-        'Slide 10: Live Architecture & Horizon Governance Simulator'
+        'Slide 9: Live Architecture & Horizon Governance Simulator'
       ];
 
       const speakerNotes = [
@@ -2458,10 +2370,9 @@
         "Here is what an AI-Ready Platform actually requires inside the TRUST boundary: Data at the base, Context above it, Cost Management (right compute, model selection, budgets, AND sustainable storage/egress) at the top, and Governance spanning vertically. Click 'Spotlight Today's Focus' to highlight our slice!",
         "Let's ground this in a concrete real-world scenario: imagine we are a multinational organization with regional business units in the EU, US, Australia, and APAC. Every BU runs the same systems, but each is hosted locally in its own geography to satisfy data sovereignty rules and operate independently.",
         "Before we jump to the solution, what would a standard Snowflake architecture look like WITHOUT S3-compatible integrations, Cloudflare R2, and Horizon IRC? You'd run separate Snowflake accounts on hyperscaler clouds across regions and share via Snowflake Listings with Auto-Fulfillment or Manual Replication Groups. That is NOT zero copy: it physically replicates data across regions, adding duplicate storage, cross-cloud transfer cost, and lag.",
-        "Now look at the new architecture with S3COMPAT, Cloudflare R2, and Horizon Catalog. USA, Europe, and Australia write independently into their own in-geography R2 bucket and local catalog. Notice that local geographies do not have to use R2 Data Catalog: they can just as well use any other Iceberg REST (IRC) compliant catalog, which becomes important later when strict data jurisdictions require a local Snowflake Horizon Catalog instead of R2 Data Catalog. Globally, Horizon links those regional catalogs and enforces Row Access Policies and PII Masking centrally, giving Snowflake, Spark, DuckDB, and GPUs one governed view with zero copies and zero egress.",
+        "Now look at the new architecture with S3COMPAT, Cloudflare R2, and Horizon Catalog. USA, Europe, and Australia write independently into their own in-geography R2 bucket and local catalog. Notice that local geographies do not have to use R2 Data Catalog: they can just as well use any other Iceberg REST (IRC) compliant catalog. Globally, Horizon links those regional catalogs and enforces Row Access Policies and PII Masking centrally, giving Snowflake, Cortex AI, and Arrow clients one governed view with zero copies and zero egress.",
         "Here is our live mini-implementation of the edge writers (full scripts are in GitHub). Rather than one central script, we split DuckDB into three independent regional writers seeding au-demo, us-demo, and eu-demo via R2 Data Catalog. Let's switch to the terminal and run ./seed_r2_with_duckdb.sh seed all live.",
         "Next, how do we combine 3 regional R2 Data Catalogs in Snowflake? Three S3COMPAT External Volumes, three ICEBERG_REST Catalog Integrations, and three Catalog-Linked Databases. We attach Row Access and PII Masking policies directly onto the base Iceberg tables, then expose global_edge_lakehouse.sales.orders as a UNION ALL Secure View. Let's walk through 03_snowflake_horizon_setup.sql, execute it against Snowflake, and then run Australia DuckDB via Snowflake Arrow (not IRC, since Secure Views and linked catalogs are governed through Snowflake's SQL/Arrow plane) to see RLS and dynamic masking in action.",
-        "One important production nuance we hit while building this: R2 Location Hints (like weur or oc) are best-effort performance hints, not legal residency guarantees, and R2 Data Catalog doesn't support hard EU/US/FedRAMP jurisdictions yet. For strict GDPR or FedRAMP residency, keep the R2 jurisdiction lock ($0 egress still applies!), replace R2 Data Catalog with a local Snowflake Horizon Catalog, and federate safely to the global Horizon hub.",
         "Here is our live governance simulator over the combined regional dataset: toggle between GLOBAL_DATA_ADMIN, EU_AI_ENGINEER, and AU_DATA_ANALYST right here. Notice how each regional role only sees its own slice with PII hashed!"
       ];
 
@@ -2492,7 +2403,7 @@
             { label: '2. Test RLS & masking across roles in Snowflake SQL', cmd: 'snow sql -c HLB13003 -f snowflake/storage/sql/04_snowflake_roles_and_grants.sql' }
           ]
         },
-        9: {
+        8: {
           files: 'Show on GitHub: snowflake/storage/query_horizon_arrow_duckdb.py',
           commands: [
             { label: '1. Run as AU_ANALYST (4 AU rows, email masked)', cmd: './snowflake/storage/query_horizon_arrow_duckdb.py au' },
