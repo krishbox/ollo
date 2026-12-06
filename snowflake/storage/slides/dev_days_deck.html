@@ -2488,7 +2488,6 @@
         7: {
           files: 'Show on GitHub: snowflake/storage/sql/03_snowflake_horizon_setup.sql & 04_snowflake_roles_and_grants.sql',
           commands: [
-            { label: 'Optional: Silence snow CLI Python warning', cmd: 'export PYTHONWARNINGS=ignore' },
             { label: '1. Create 3 volumes, 3 linked DBs, policies & Secure View', cmd: './snowflake/storage/setup_snowflake_horizon.sh HLB13003' },
             { label: '2. Test RLS & masking across roles in Snowflake SQL', cmd: 'snow sql -c HLB13003 -f snowflake/storage/sql/04_snowflake_roles_and_grants.sql' }
           ]
