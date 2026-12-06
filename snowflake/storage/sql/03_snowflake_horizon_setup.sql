@@ -22,7 +22,7 @@ create or replace external volume r2_au_vol
       name = 'r2-au-demo'
       storage_provider = 'S3COMPAT'
       storage_base_url = 's3compat://au-demo/'
-      endpoint = 'a540d11d310556469a3a7133f354f741.r2.cloudflarestorage.com'
+      storage_endpoint = 'a540d11d310556469a3a7133f354f741.r2.cloudflarestorage.com'
       credentials = (
         aws_key_id = '<r2_s3_access_key_id>'
         aws_secret_key = '<r2_s3_secret_access_key>'
@@ -37,7 +37,7 @@ create or replace external volume r2_us_vol
       name = 'r2-us-demo'
       storage_provider = 'S3COMPAT'
       storage_base_url = 's3compat://us-demo/'
-      endpoint = 'a540d11d310556469a3a7133f354f741.r2.cloudflarestorage.com'
+      storage_endpoint = 'a540d11d310556469a3a7133f354f741.r2.cloudflarestorage.com'
       credentials = (
         aws_key_id = '<r2_s3_access_key_id>'
         aws_secret_key = '<r2_s3_secret_access_key>'
@@ -52,7 +52,7 @@ create or replace external volume r2_eu_vol
       name = 'r2-eu-demo'
       storage_provider = 'S3COMPAT'
       storage_base_url = 's3compat://eu-demo/'
-      endpoint = 'a540d11d310556469a3a7133f354f741.r2.cloudflarestorage.com'
+      storage_endpoint = 'a540d11d310556469a3a7133f354f741.r2.cloudflarestorage.com'
       credentials = (
         aws_key_id = '<r2_s3_access_key_id>'
         aws_secret_key = '<r2_s3_secret_access_key>'
