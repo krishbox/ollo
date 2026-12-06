@@ -2392,22 +2392,23 @@
         6: {
           files: 'Show on GitHub: snowflake/storage/sql/01_seed_au.sql, 01_seed_us.sql, 01_seed_eu.sql & seed_r2_with_duckdb.sh',
           commands: [
-            { label: '1. Seed all 3 regional R2 Data Catalogs (AU, US, EU)', cmd: './snowflake/storage/seed_r2_with_duckdb.sh seed all' },
-            { label: '2. Verify all 3 regional R2 buckets via DuckDB', cmd: './snowflake/storage/seed_r2_with_duckdb.sh verify all' }
+            { label: '0. Enter storage dir (activates direnv .env)', cmd: 'cd snowflake/storage' },
+            { label: '1. Seed all 3 regional R2 Data Catalogs (AU, US, EU)', cmd: './seed_r2_with_duckdb.sh seed all' },
+            { label: '2. Verify all 3 regional R2 buckets via DuckDB', cmd: './seed_r2_with_duckdb.sh verify all' }
           ]
         },
         7: {
           files: 'Show on GitHub: snowflake/storage/sql/03_snowflake_horizon_setup.sql & 04_snowflake_roles_and_grants.sql',
           commands: [
-            { label: '1. Create 3 volumes, 3 linked DBs, policies & Secure View', cmd: './snowflake/storage/setup_snowflake_horizon.sh HLB13003' },
-            { label: '2. Test RLS & masking across roles in Snowflake SQL', cmd: 'snow sql -c HLB13003 -f snowflake/storage/sql/04_snowflake_roles_and_grants.sql' }
+            { label: '1. Create 3 volumes, 3 linked DBs, policies & Secure View', cmd: './setup_snowflake_horizon.sh HLB13003' },
+            { label: '2. Test RLS & masking across roles in Snowflake SQL', cmd: 'snow sql -c HLB13003 -f sql/04_snowflake_roles_and_grants.sql' }
           ]
         },
         8: {
           files: 'Show on GitHub: snowflake/storage/query_horizon_arrow_duckdb.py',
           commands: [
-            { label: '1. Run as AU_ANALYST (4 AU rows, email masked)', cmd: './snowflake/storage/query_horizon_arrow_duckdb.py au' },
-            { label: '2. Run as GLOBAL_EXEC (10 rows AU+US+EU, email masked)', cmd: './snowflake/storage/query_horizon_arrow_duckdb.py global' }
+            { label: '1. Run as AU_ANALYST (4 AU rows, email masked)', cmd: './query_horizon_arrow_duckdb.py au' },
+            { label: '2. Run as GLOBAL_EXEC (10 rows AU+US+EU, email masked)', cmd: './query_horizon_arrow_duckdb.py global' }
           ]
         }
       };
