@@ -1,6 +1,6 @@
 -- ============================================================================
 -- 04_snowflake_roles_and_grants.sql
--- Creates regional & executive demo roles and verifies RLS + PII masking
+-- DDL only: creates regional & governance demo roles and grants least-privilege access
 -- ============================================================================
 
 use role accountadmin;
@@ -43,51 +43,33 @@ grant select on all views in schema global_edge_lakehouse.sales to role eu_analy
 grant select on all views in schema global_edge_lakehouse.sales to role global_exec;
 grant select on all views in schema global_edge_lakehouse.sales to role pii_admin;
 
--- Grant access to regional Catalog-Linked Databases (for Horizon IRC & direct checks)
+-- Grant access to regional Catalog-Linked Databases
 grant usage on database au_edge_lakehouse to role au_analyst;
 grant usage on database au_edge_lakehouse to role global_exec;
+grant usage on database au_edge_lakehouse to role pii_admin;
 grant usage on schema au_edge_lakehouse.sales to role au_analyst;
 grant usage on schema au_edge_lakehouse.sales to role global_exec;
+grant usage on schema au_edge_lakehouse.sales to role pii_admin;
 grant select on all iceberg tables in schema au_edge_lakehouse.sales to role au_analyst;
 grant select on all iceberg tables in schema au_edge_lakehouse.sales to role global_exec;
+grant select on all iceberg tables in schema au_edge_lakehouse.sales to role pii_admin;
 
 grant usage on database us_edge_lakehouse to role us_analyst;
-grant usage on database us_edge_lakehouse to role au_analyst;
 grant usage on database us_edge_lakehouse to role global_exec;
+grant usage on database us_edge_lakehouse to role pii_admin;
 grant usage on schema us_edge_lakehouse.sales to role us_analyst;
-grant usage on schema us_edge_lakehouse.sales to role au_analyst;
 grant usage on schema us_edge_lakehouse.sales to role global_exec;
+grant usage on schema us_edge_lakehouse.sales to role pii_admin;
 grant select on all iceberg tables in schema us_edge_lakehouse.sales to role us_analyst;
-grant select on all iceberg tables in schema us_edge_lakehouse.sales to role au_analyst;
 grant select on all iceberg tables in schema us_edge_lakehouse.sales to role global_exec;
+grant select on all iceberg tables in schema us_edge_lakehouse.sales to role pii_admin;
 
 grant usage on database eu_edge_lakehouse to role eu_analyst;
 grant usage on database eu_edge_lakehouse to role global_exec;
+grant usage on database eu_edge_lakehouse to role pii_admin;
 grant usage on schema eu_edge_lakehouse.sales to role eu_analyst;
 grant usage on schema eu_edge_lakehouse.sales to role global_exec;
+grant usage on schema eu_edge_lakehouse.sales to role pii_admin;
 grant select on all iceberg tables in schema eu_edge_lakehouse.sales to role eu_analyst;
 grant select on all iceberg tables in schema eu_edge_lakehouse.sales to role global_exec;
-
--- ----------------------------------------------------------------------------
--- Verify Row Access Policy & Dynamic PII Masking across roles
--- ----------------------------------------------------------------------------
-
-use role global_exec;
-select order_id, region, customer_email, order_total_aud
-from global_edge_lakehouse.sales.orders
-order by order_id;
-
-use role au_analyst;
-select order_id, region, customer_email, order_total_aud
-from global_edge_lakehouse.sales.orders
-order by order_id;
-
-use role us_analyst;
-select order_id, region, customer_email, order_total_aud
-from global_edge_lakehouse.sales.orders
-order by order_id;
-
-use role eu_analyst;
-select order_id, region, customer_email, order_total_aud
-from global_edge_lakehouse.sales.orders
-order by order_id;
+grant select on all iceberg tables in schema eu_edge_lakehouse.sales to role pii_admin;

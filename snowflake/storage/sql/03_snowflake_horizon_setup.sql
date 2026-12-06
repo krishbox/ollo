@@ -142,7 +142,7 @@ create schema if not exists global_edge_lakehouse.sales;
 create or replace row access policy global_edge_lakehouse.sales.regional_isolation_policy
 as (row_region varchar) returns boolean ->
   case
-    when current_role() in ('ACCOUNTADMIN', 'GLOBAL_EXEC') then true
+    when current_role() in ('ACCOUNTADMIN', 'GLOBAL_EXEC', 'PII_ADMIN') then true
     when current_role() = 'AU_ANALYST' and row_region = 'AU' then true
     when current_role() = 'US_ANALYST' and row_region = 'US' then true
     when current_role() = 'EU_ANALYST' and row_region = 'EU' then true

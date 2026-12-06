@@ -14,8 +14,9 @@ using a role-scoped PAT from macOS Keychain, streams governed Apache Arrow batch
 into local DuckDB, and runs local DuckDB queries with RLS & PII masking enforced.
 
 Usage:
-  ./query_horizon_arrow_duckdb.py au
+  ./query_horizon_arrow_duckdb.py pii
   ./query_horizon_arrow_duckdb.py global
+  ./query_horizon_arrow_duckdb.py au
 """
 
 import getpass
@@ -26,8 +27,9 @@ import duckdb
 import snowflake.connector
 
 ROLE_CONFIG = {
-    "au": ("AU_ANALYST", "ollo-sf-horizon-pat-au"),
+    "pii": ("PII_ADMIN", "ollo-sf-horizon-pat-pii"),
     "global": ("GLOBAL_EXEC", "ollo-sf-horizon-pat-global"),
+    "au": ("AU_ANALYST", "ollo-sf-horizon-pat-au"),
 }
 
 ACCOUNT = "QGPMODG-ODB75844"
@@ -45,7 +47,7 @@ def read_keychain_pat(service: str) -> str:
 def main() -> None:
     mode = sys.argv[1] if len(sys.argv) > 1 else "au"
     if mode not in ROLE_CONFIG:
-        print(f"Unknown mode '{mode}'. Choose 'au' or 'global'.")
+        print(f"Unknown mode '{mode}'. Choose 'pii', 'global', or 'au'.")
         sys.exit(1)
 
     role, keychain_service = ROLE_CONFIG[mode]
