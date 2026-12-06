@@ -1495,9 +1495,74 @@
       text-transform: uppercase;
     }
     .pres-notes-body {
-      font-size: 19px;
-      line-height: 1.55;
+      font-size: 18px;
+      line-height: 1.5;
       color: #f8fafc;
+    }
+    .pres-demo-card {
+      background: rgba(8, 22, 38, 0.94);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .pres-demo-files {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #6ee7b7;
+      line-height: 1.45;
+    }
+    .pres-cmd-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pres-cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(4, 11, 20, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .pres-cmd-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .pres-cmd-lbl {
+      font-size: 11px;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-bottom: 2px;
+    }
+    .pres-cmd-code {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #e2e8f0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .pres-copy-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(41, 181, 232, 0.55);
+      background: rgba(41, 181, 232, 0.16);
+      color: #7dd3fc;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .pres-copy-btn.copied {
+      border-color: rgba(16, 185, 129, 0.7);
+      background: rgba(16, 185, 129, 0.25);
+      color: #6ee7b7;
     }
     .pres-next-card {
       background: rgba(12, 18, 30, 0.85);
@@ -2316,6 +2381,12 @@
         <div class="pres-notes-body" id="notes-content"></div>
       </div>
 
+      <div class="pres-demo-card" id="pres-demo-card" style="display:none;">
+        <div class="pres-section-lbl" style="color:#6ee7b7;">LIVE DEMO · SOURCE TO SHOW &amp; TERMINAL COMMANDS</div>
+        <div class="pres-demo-files" id="pres-demo-files"></div>
+        <div class="pres-cmd-list" id="pres-cmd-list"></div>
+      </div>
+
       <div class="pres-next-card">
         <div class="pres-section-lbl">UP NEXT</div>
         <div class="pres-next-title" id="pres-next-title">Slide 2: Why Are We Talking About Catalogs?</div>
@@ -2405,8 +2476,98 @@
         dot.addEventListener('click', () => goToSlide(idx, true));
         dotsContainer.appendChild(dot);
       });
-      if (currentSlide !== 0) {
-        renderSlideState();
+
+      const demoGuides = {
+        6: {
+          files: 'Show on GitHub: snowflake/storage/sql/01_seed_au.sql, 01_seed_us.sql, 01_seed_eu.sql & seed_r2_with_duckdb.sh',
+          commands: [
+            { label: '1. Seed all 3 regional R2 Data Catalogs (AU, US, EU)', cmd: './snowflake/storage/seed_r2_with_duckdb.sh seed all' },
+            { label: '2. Verify all 3 regional R2 buckets via DuckDB', cmd: './snowflake/storage/seed_r2_with_duckdb.sh verify all' }
+          ]
+        },
+        7: {
+          files: 'Show on GitHub: snowflake/storage/sql/03_snowflake_horizon_setup.sql & 04_snowflake_roles_and_grants.sql',
+          commands: [
+            { label: 'Optional: Silence snow CLI Python warning', cmd: 'export PYTHONWARNINGS=ignore' },
+            { label: '1. Create 3 volumes, 3 linked DBs, policies & Secure View', cmd: './snowflake/storage/setup_snowflake_horizon.sh HLB13003' },
+            { label: '2. Test RLS & masking across roles in Snowflake SQL', cmd: 'snow sql -c HLB13003 -f snowflake/storage/sql/04_snowflake_roles_and_grants.sql' }
+          ]
+        },
+        9: {
+          files: 'Show on GitHub: snowflake/storage/query_horizon_arrow_duckdb.py',
+          commands: [
+            { label: '1. Run as AU_ANALYST (4 AU rows, email masked)', cmd: './snowflake/storage/query_horizon_arrow_duckdb.py au' },
+            { label: '2. Run as GLOBAL_EXEC (10 rows AU+US+EU, email masked)', cmd: './snowflake/storage/query_horizon_arrow_duckdb.py global' }
+          ]
+        }
+      };
+
+      function copyCmd(text, btn) {
+        const done = () => {
+          btn.textContent = 'Copied!';
+          btn.classList.add('copied');
+          setTimeout(() => {
+            btn.textContent = 'Copy';
+            btn.classList.remove('copied');
+          }, 1400);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(done).catch(() => {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            done();
+          });
+        } else {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand('copy');
+          document.body.removeChild(ta);
+          done();
+        }
+      }
+
+      function renderDemoGuide() {
+        const card = document.getElementById('pres-demo-card');
+        const filesEl = document.getElementById('pres-demo-files');
+        const listEl = document.getElementById('pres-cmd-list');
+        if (!card || !filesEl || !listEl) return;
+        const guide = demoGuides[currentSlide];
+        if (!guide) {
+          card.style.display = 'none';
+          return;
+        }
+        card.style.display = 'flex';
+        filesEl.textContent = guide.files;
+        listEl.innerHTML = '';
+        guide.commands.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'pres-cmd-row';
+          const meta = document.createElement('div');
+          meta.className = 'pres-cmd-meta';
+          const lbl = document.createElement('div');
+          lbl.className = 'pres-cmd-lbl';
+          lbl.textContent = item.label;
+          const code = document.createElement('div');
+          code.className = 'pres-cmd-code';
+          code.textContent = item.cmd;
+          code.title = item.cmd;
+          meta.appendChild(lbl);
+          meta.appendChild(code);
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pres-copy-btn';
+          btn.textContent = 'Copy';
+          btn.addEventListener('click', () => copyCmd(item.cmd, btn));
+          row.appendChild(meta);
+          row.appendChild(btn);
+          listEl.appendChild(row);
+        });
       }
 
       function renderSlideState() {
@@ -2415,11 +2576,13 @@
         slideCounter.textContent = String(currentSlide + 1).padStart(2, '0') + ' / ' + String(slides.length).padStart(2, '0');
         notesSlideLabel.textContent = 'SPEAKER NOTES · SLIDE ' + (currentSlide + 1) + ' / ' + slides.length;
         notesContent.textContent = speakerNotes[currentSlide] || '';
+        renderDemoGuide();
         presNextTitle.textContent = currentSlide < slides.length - 1
           ? slideTitles[currentSlide + 1]
           : 'End of Slides → Transition to Live Snowflake & DuckDB Demo!';
         Array.from(dotsContainer.children).forEach((d, idx) => d.classList.toggle('active', idx === currentSlide));
       }
+      renderSlideState();
 
       function goToSlide(targetIdx, emitSync) {
         const clamped = Math.max(0, Math.min(slides.length - 1, targetIdx));
