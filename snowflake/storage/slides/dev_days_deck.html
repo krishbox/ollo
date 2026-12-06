@@ -2347,8 +2347,8 @@
         "Before we jump to the new architecture, what would a standard Snowflake architecture look like WITHOUT S3-compatible integrations, Cloudflare R2, and Horizon IRC?\n\nYou'd run separate regional Snowflake accounts across hyperscaler clouds and share via Snowflake Listings with Auto-Fulfillment or Manual Replication Groups. That is NOT zero copy: both physically copy data into each target hyperscaler region.\n\nThat brings compounding cost and lag: replication compute, cross-cloud transfer, duplicate storage, and sync latency.",
         "Now look at the new architecture with S3-compatible integrations, Cloudflare R2, and Horizon Catalog.\n\nUSA, Europe, and Australia write independently into their own in-geography R2 bucket and local catalog. Notice that local geographies do not have to use R2 Data Catalog: they can use any Iceberg REST compliant catalog.\n\nGlobally, Horizon links those regional catalogs and enforces Row Access Policies and PII Masking centrally, giving Snowflake, Cortex AI, and Arrow clients one governed view with zero copies and zero egress.",
         "Here is our live mini-implementation of the edge writers (full scripts are in GitHub).\n\nRather than one central script, we split DuckDB into three independent regional writers seeding au-demo, us-demo, and eu-demo via R2 Data Catalog.\n\nLet's switch to the terminal and run ./seed_r2_with_duckdb.sh seed all live.",
-        "Next, how do we combine 3 regional R2 Data Catalogs in Snowflake? Three S3-compatible External Volumes, three Iceberg REST Catalog Integrations, and three Catalog-Linked Databases in 03_snowflake_horizon_setup.sql, with Row Access and PII Masking policies attached directly onto the base Iceberg tables and unified via global_edge_lakehouse.sales.orders.\n\nNext, show 04_snowflake_roles_and_grants.sql: this DDL creates five least-privilege roles (pii_admin, global_exec, au_analyst, us_analyst, eu_analyst) and grants usage on the Secure View and regional linked DBs.\n\nLet's run both setup scripts against Snowflake now, and then on the next slide we'll query that unified view from local DuckDB via Snowflake Arrow to see the masking and row isolation live.",
-        "Here is our concluding architecture end-to-end: AU, US, and EU edge DuckDB writers commit locally to their own R2 Data Catalogs (au-demo, us-demo, eu-demo), while Snowflake Horizon links all three via S3-compatible storage and enforces Row Access and Dynamic PII Masking through global_edge_lakehouse.sales.orders.\n\nLet's run query_horizon_arrow_duckdb.py locally for pii, global, and au to prove local DuckDB gets the exact same governed data via Snowflake Arrow with zero copies and $0 R2 egress."
+        "Next, how do we combine 3 regional R2 Data Catalogs in Snowflake? Three S3-compatible External Volumes, three Iceberg REST Catalog Integrations, and three Catalog-Linked Databases in 03_snowflake_horizon_setup.sql, with Row Access and PII Masking policies attached directly onto the base Iceberg tables and unified via global_edge_lakehouse.sales.orders.\n\nShow 04_snowflake_roles_and_grants.sql: this DDL creates five least-privilege roles (pii_admin, global_exec, au_analyst, us_analyst, eu_analyst) and grants usage on the Secure View and regional linked DBs.\n\nFinally, run query_horizon_arrow_duckdb.py right here as the outcome: PII_ADMIN sees all 10 rows with real unmasked emails, GLOBAL_EXEC sees all 10 rows with emails masked to ***@***, and AU_ANALYST sees only the 4 AU rows with emails masked.",
+        "Here is our concluding architecture end-to-end: AU, US, and EU edge DuckDB writers commit locally to their own R2 Data Catalogs (au-demo, us-demo, eu-demo), while Snowflake Horizon links all three via S3-compatible storage and enforces Row Access and Dynamic PII Masking through global_edge_lakehouse.sales.orders.\n\nZero data copies, $0 R2 egress, and centralized governance across all three geographies."
       ];
 
       const initSlideParam = parseInt(new URLSearchParams(window.location.search).get('slide') || '1', 10);
@@ -2373,18 +2373,13 @@
           ]
         },
         7: {
-          files: 'Show on GitHub: snowflake/storage/sql/03_snowflake_horizon_setup.sql & 04_snowflake_roles_and_grants.sql',
+          files: 'Show on GitHub: 03_snowflake_horizon_setup.sql, 04_snowflake_roles_and_grants.sql & query_horizon_arrow_duckdb.py',
           commands: [
             { label: '1. Create 3 volumes, 3 linked DBs, policies & Secure View', cmd: './setup_snowflake_horizon.sh HLB13003' },
-            { label: '2. Run Role & Grant DDL (pii_admin, global_exec, regional analysts)', cmd: 'snow sql -c HLB13003 -f sql/04_snowflake_roles_and_grants.sql' }
-          ]
-        },
-        8: {
-          files: 'Show on GitHub: snowflake/storage/query_horizon_arrow_duckdb.py',
-          commands: [
-            { label: '1. DuckDB via Arrow as PII_ADMIN (10 rows, REAL emails)', cmd: './query_horizon_arrow_duckdb.py pii' },
-            { label: '2. DuckDB via Arrow as GLOBAL_EXEC (10 rows, emails MASKED)', cmd: './query_horizon_arrow_duckdb.py global' },
-            { label: '3. DuckDB via Arrow as AU_ANALYST (4 AU rows, emails MASKED)', cmd: './query_horizon_arrow_duckdb.py au' }
+            { label: '2. Run Role & Grant DDL (pii_admin, global_exec, regional analysts)', cmd: 'snow sql -c HLB13003 -f sql/04_snowflake_roles_and_grants.sql' },
+            { label: '3a. Outcome: DuckDB Arrow as PII_ADMIN (10 rows, REAL emails)', cmd: './query_horizon_arrow_duckdb.py pii' },
+            { label: '3b. Outcome: DuckDB Arrow as GLOBAL_EXEC (10 rows, MASKED)', cmd: './query_horizon_arrow_duckdb.py global' },
+            { label: '3c. Outcome: DuckDB Arrow as AU_ANALYST (4 AU rows, MASKED)', cmd: './query_horizon_arrow_duckdb.py au' }
           ]
         }
       };
