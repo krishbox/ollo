@@ -73,3 +73,5 @@ snow sql -f bootstrap/integration/upload_profile.sql -x
 ## 🔗 Related Resources
 * **[Create or Alter Guide](create_or_alter.md)**: Details on migrating legacy DDL scripts to declarative `create or alter` states.
 * **[Account Setup Script](account_setup.sql)**: Account-level setup containing preview features activation and administrative setups.
+* **[Data Quality DMF Plan & Demo Script](data_quality_dmf_implementation_plan.md)**: Detailed roadmap and live demo script for Snowflake Data Metric Functions (DMFs).
+* **[Sample Tables DMF Setup](dmf_setup_sample_tables.sql)**: Concrete DDL script to attach and verify data quality metrics on your newly created TPCH `customer` and `orders` tables.

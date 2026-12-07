@@ -7,6 +7,12 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 
+# Environment & Direnv Files
+.env
+.env.*
+!.env.example
+.envrc
+
 # Snowflake Secrets, Key-Pairs, & Profiles
 *.p8
 *.pub
