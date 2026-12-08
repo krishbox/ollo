@@ -26,7 +26,8 @@
       { "id": "slide-7", "title": "Implementation: Regional Edge Writers with DuckDB and R2", "producerNotes": "Three independent regional DuckDB scripts (au-demo, us-demo, eu-demo) writing Apache Iceberg tables to local R2 Data Catalogs." },
       { "id": "slide-8", "title": "Implementation: Combining 3 Catalogs Under Horizon Governance", "producerNotes": "Three S3COMPAT External Volumes and Catalog-Linked Databases unified via base-table RLS/masking policies and a global_edge_lakehouse.sales.orders SECURE VIEW." },
       { "id": "slide-9", "title": "Concluding Architecture: Regional R2 Catalogs and Snowflake Horizon", "producerNotes": "Full-width concluding architecture diagram summarizing the AU, US, and EU edge writers, R2 Data Catalogs, Snowflake Horizon governance, and governed consumption." },
-      { "id": "slide-10", "title": "Thank You & Q&A", "producerNotes": "Closing thank-you slide with GitHub repo path and speaker info." }
+      { "id": "slide-10", "title": "Key Learnings: R2 Location Hints vs Jurisdictions & DuckDB Connectivity", "producerNotes": "Two practical takeaways: R2 location hints (best-effort) vs jurisdictions (guaranteed), and DuckDB connecting via Snowflake Connector/Arrow rather than Horizon IRC directly." },
+      { "id": "slide-11", "title": "Thank You & Q&A", "producerNotes": "Closing thank-you slide with GitHub repo path and speaker info." }
     ]
   }
   </script>
@@ -2240,11 +2241,59 @@
       </section>
 
       <!-- ================================================================ -->
-      <!-- SLIDE 10: THANK YOU & Q&A                                        -->
+      <!-- SLIDE 10: KEY LEARNINGS                                          -->
       <!-- ================================================================ -->
-      <section class="slide" id="slide-10" aria-label="Thank You and Questions">
+      <section class="slide" id="slide-10" aria-label="Key Learnings">
         <div class="slide-top">
-          <span class="eyebrow">[09 // THANK YOU · Q&amp;A]</span>
+          <span class="eyebrow">[09 // KEY LEARNINGS]</span>
+          <span class="brand-pill">[FIELD NOTES] · R2 RESIDENCY &amp; DUCKDB CONNECTIVITY</span>
+        </div>
+        <h1 class="slide-title">Two Practical <span class="accent">Learnings</span> Along the Way</h1>
+        <p class="slide-subtitle">Real-world nuances we encountered while wiring Cloudflare R2 Data Catalogs, Snowflake Horizon, and DuckDB together.</p>
+
+        <div class="split-2">
+          <div class="card muted-card" style="border-color: rgba(246, 130, 31, 0.35);">
+            <div>
+              <span class="card-tag tag-commodity" style="color: #fdba74; border-color: rgba(246, 130, 31, 0.45);">Cloudflare R2 · Data Residency</span>
+              <h2 class="card-h2" style="color: #ffffff;">Location Hints ≠ Jurisdictions</h2>
+            </div>
+
+            <div class="feature-rows">
+              <div class="f-row"><strong>Region Hints (Best-Effort):</strong> Specifying a location hint (e.g. APAC, WNAM, WEUR) guides placement for latency, but R2 treats it as a preference—not a hard compliance guarantee.</div>
+              <div class="f-row"><strong>Region Jurisdictions (Guaranteed):</strong> Setting a jurisdiction (e.g. <code>eu</code>) enforces strict, guaranteed physical storage and processing boundaries within that legal region.</div>
+              <div class="f-row"><strong>Takeaway for sovereignty:</strong> Always use <strong>Jurisdictions</strong> when data residency is a regulatory requirement, and Location Hints only for performance tuning.</div>
+            </div>
+
+            <div class="callout-quote muted-quote" style="border-left-color: #f6821f; color: #fed7aa;">
+              Region Hint = best-effort latency preference. Region Jurisdiction = guaranteed residency boundary.
+            </div>
+          </div>
+
+          <div class="card highlight-card">
+            <div>
+              <span class="card-tag tag-moat">DuckDB · Governed Consumption</span>
+              <h2 class="card-h2">Snowflake Connect vs. Horizon Catalog</h2>
+            </div>
+
+            <div class="feature-rows">
+              <div class="f-row"><strong>What we used:</strong> DuckDB connects via <code>snowflake-connector-python</code> (streaming Apache Arrow batches from the unified Secure View) rather than directly to Horizon's Iceberg REST Catalog.</div>
+              <div class="f-row"><strong>Why it works cleanly:</strong> Routing through Snowflake executes <strong>Row Access Policies</strong>, <strong>Dynamic PII Masking</strong>, and <code>UNION ALL</code> views server-side before Arrow lands in DuckDB.</div>
+              <div class="f-row"><strong>Tradeoff to note:</strong> You get full Horizon view &amp; policy enforcement out of the box, at the cost of running reads through a Snowflake warehouse.</div>
+            </div>
+
+            <div class="callout-quote">
+              <span style="color: var(--sf-cyan-bright);">Snowflake Connector + Arrow</span> gives DuckDB instant, policy-enforced access to unified Horizon views.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================ -->
+      <!-- SLIDE 11: THANK YOU & Q&A                                        -->
+      <!-- ================================================================ -->
+      <section class="slide" id="slide-11" aria-label="Thank You and Questions">
+        <div class="slide-top">
+          <span class="eyebrow">[10 // THANK YOU · Q&amp;A]</span>
           <span class="brand-pill">[DEV DAYS] · YOUR DATA, YOUR RULES</span>
         </div>
 
@@ -2255,11 +2304,21 @@
             Local writes on Cloudflare R2. Global governance via Snowflake Horizon Catalog. Zero data copies, $0 R2 egress.
           </p>
 
-          <div style="width:100%; max-width:44cqw; margin-top:2cqh;">
+          <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 1.6cqw; width:100%; max-width:72cqw; margin-top:2cqh;">
             <div class="card muted-card" style="padding:2.2cqh 2cqw; border-color:rgba(41,181,232,0.45);">
               <span class="card-tag tag-commodity" style="color:#7dd3fc; border-color:rgba(41,181,232,0.45);">Code &amp; Slides on GitHub</span>
               <div style="font-family:var(--font-mono); font-size:1.35cqw; font-weight:700; color:var(--sf-cyan); margin-top:0.8cqh;">github.com/krishbox/ollo</div>
               <div style="font-family:var(--font-mono); font-size:1.08cqw; color:var(--text-secondary); margin-top:0.4cqh;">path: snowflake/storage/</div>
+            </div>
+
+            <div class="card highlight-card" style="padding:2.2cqh 2cqw;">
+              <span class="card-tag tag-moat">Special Thanks · Snowflake</span>
+              <div style="font-size:1.32cqw; font-weight:700; color:#ffffff; margin-top:0.8cqh; line-height:1.45;">
+                Phillip Lim · Louis Lee · Saurin Shah
+              </div>
+              <div style="font-family:var(--font-mono); font-size:1.02cqw; color:var(--text-secondary); margin-top:0.4cqh;">
+                Thank you for the support &amp; guidance
+              </div>
             </div>
           </div>
         </div>
@@ -2364,7 +2423,8 @@
         'Slide 7: Implementation | Regional DuckDB Edge Writers',
         'Slide 8: Implementation | Unifying 3 Catalogs Under Horizon',
         'Slide 9: Concluding Architecture',
-        'Slide 10: Thank You & Q&A'
+        'Slide 10: Key Learnings',
+        'Slide 11: Thank You & Q&A'
       ];
 
       const speakerNotes = [
@@ -2377,7 +2437,8 @@
         "Here is our live mini-implementation of the edge writers (full scripts are in GitHub).\n\nRather than one central script, we split DuckDB into three independent regional writers seeding au-demo, us-demo, and eu-demo via R2 Data Catalog.\n\nLet's switch to the terminal and run ./seed_r2_with_duckdb.sh seed all live.",
         "Next, how do we combine 3 regional R2 Data Catalogs in Snowflake? Three S3-compatible External Volumes, three Iceberg REST Catalog Integrations, and three Catalog-Linked Databases in 03_snowflake_horizon_setup.sql, with Row Access and PII Masking policies attached directly onto the base Iceberg tables and unified via global_edge_lakehouse.sales.orders.\n\nShow 04_snowflake_roles_and_grants.sql: this DDL creates five least-privilege roles (pii_admin, global_exec, au_analyst, us_analyst, eu_analyst) and grants usage on the Secure View and regional linked DBs.\n\nFinally, run query_horizon_arrow_duckdb.py right here as the outcome: PII_ADMIN sees all 10 rows with real unmasked emails, GLOBAL_EXEC sees all 10 rows with emails masked to ***@***, and AU_ANALYST sees only the 4 AU rows with emails masked.",
         "Here is our concluding architecture end-to-end: AU, US, and EU edge DuckDB writers commit locally to their own R2 Data Catalogs (au-demo, us-demo, eu-demo), while Snowflake Horizon links all three via S3-compatible storage and enforces Row Access and Dynamic PII Masking through global_edge_lakehouse.sales.orders.\n\nZero data copies, $0 R2 egress, and centralized governance across all three geographies.",
-        "Thank you! All of the DuckDB regional seed scripts, Snowflake Horizon SQL, and the Arrow-to-DuckDB demo script are available on GitHub at github.com/krishbox/ollo under snowflake/storage.\n\nHappy to take any questions!"
+        "Before we wrap up, two practical learnings from building this:\n\nFirst, Cloudflare R2 distinguishes between Region Hints and Region Jurisdictions. Region hints are best-effort placement preferences for latency, whereas Region Jurisdictions are hard, guaranteed residency boundaries—so use Jurisdictions whenever compliance requires strict physical residency.\n\nSecond, for local DuckDB consumption, we connected via Snowflake Connector (streaming governed Apache Arrow batches from our unified Secure View) rather than directly to Horizon's Iceberg REST Catalog. That gives DuckDB instant Row Access, PII Masking, and UNION ALL view enforcement server-side.",
+        "Thank you! Special shout-out to Phillip Lim, Louis Lee, and Saurin Shah from Snowflake for their support and guidance.\n\nAll of the DuckDB regional seed scripts, Snowflake Horizon SQL, and the Arrow-to-DuckDB demo script are available on GitHub at github.com/krishbox/ollo under snowflake/storage.\n\nHappy to take any questions!"
       ];
 
       const initSlideParam = parseInt(new URLSearchParams(window.location.search).get('slide') || '1', 10);
