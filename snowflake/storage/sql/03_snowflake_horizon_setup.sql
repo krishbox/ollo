@@ -12,6 +12,12 @@
 
 use role accountadmin;
 
+-- Drop existing catalog-linked databases first so external volumes and catalog
+-- integrations can be replaced cleanly on re-runs.
+drop database if exists au_edge_lakehouse;
+drop database if exists us_edge_lakehouse;
+drop database if exists eu_edge_lakehouse;
+
 -- ----------------------------------------------------------------------------
 -- 1. Regional External Volumes (S3-compatible API to Cloudflare R2, $0 egress)
 -- ----------------------------------------------------------------------------
